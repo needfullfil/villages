@@ -1,0 +1,1256 @@
+name: Generate and Protect Village Apps
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - villages.json
+      - 0166737256.json
+      - template.html
+      - market.html
+      - manifest.json
+      - sw.js
+      - apps.json
+      - index.html
+      - app.js
+      - search.js
+      - main.css
+      - styles.css
+      - market.js
+      - market.css
+      - package.json
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vidhwaan-village-generation
+  cancel-in-progress: false
+
+jobs:
+  generate-and-protect:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Protection Dependencies
+        run: |
+          set -euo pipefail
+          npm install --no-save --no-package-lock \
+            terser \
+            javascript-obfuscator \
+            html-minifier-terser \
+            clean-css
+
+      - name: Process Selected Village Applications
+        shell: bash
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          "use strict";
+
+          const fs = require("fs");
+          const path = require("path");
+
+          const ROOT = process.cwd();
+          const CONFIG_FILE = "villages.json";
+          const DATABASE_FILE = "0166737256.json";
+          const VILLAGE_TARGET_FILE = "vidhwaan-village-targets.json";
+          const ROOT_TARGET_FILE = "vidhwaan-root-targets.json";
+
+          const FULL_APP_SOURCES = [
+            "template.html",
+            "market.html",
+            "manifest.json",
+            "sw.js",
+            "apps.json"
+          ];
+
+          const ALLOWED_SELECTIVE_FILES = new Set([
+            "template.html",
+            "search.js",
+            "main.css",
+            "styles.css",
+            "app.js",
+            "market.js",
+            "market.css",
+            "market.html",
+            "manifest.json",
+            "sw.js",
+            "apps.json"
+          ]);
+
+          const ROOT_PROTECTION_ALLOWED = new Set([
+            "template.html",
+            "market.html",
+            "manifest.json",
+            "sw.js",
+            "apps.json",
+            "index.html",
+            "app.js",
+            "search.js",
+            "main.css",
+            "styles.css",
+            "market.js",
+            "market.css"
+          ]);
+
+          const VILLAGE_ALLOWED = new Set([
+            "index.html",
+            "market.html",
+            "manifest.json",
+            "sw.js",
+            "apps.json",
+            "search.js",
+            "main.css",
+            "styles.css",
+            "app.js",
+            "market.js",
+            "market.css"
+          ]);
+
+          function fail(message) {
+            throw new Error(message);
+          }
+
+          function readJSON(filename) {
+            if (!fs.existsSync(filename)) {
+              fail(`Required file not found: ${filename}`);
+            }
+
+            try {
+              return JSON.parse(fs.readFileSync(filename, "utf8"));
+            } catch (error) {
+              fail(`Invalid JSON in ${filename}: ${error.message}`);
+            }
+          }
+
+          function readText(filename) {
+            if (!fs.existsSync(filename)) {
+              fail(`Required source file not found: ${filename}`);
+            }
+
+            const stat = fs.lstatSync(filename);
+
+            if (stat.isSymbolicLink() || !stat.isFile()) {
+              fail(`Source is not a regular file: ${filename}`);
+            }
+
+            const content = fs.readFileSync(filename, "utf8");
+
+            if (!content.trim()) {
+              fail(`Source file is empty: ${filename}`);
+            }
+
+            return content;
+          }
+
+          function normalizeCode(value) {
+            const code = String(value).trim();
+
+            if (!/^\d+$/.test(code)) {
+              fail(`Invalid numeric code: ${code}`);
+            }
+
+            return code.replace(/^0+(?=\d)/, "");
+          }
+
+          function makeFolderName(name, pincode) {
+            const cleanName = String(name)
+              .toLowerCase()
+              .normalize("NFKD")
+              .replace(/[^\w]/g, "");
+
+            const pin = String(pincode).trim();
+
+            if (!cleanName || !/^\d+$/.test(pin)) {
+              fail(`Invalid village name or pincode: ${name}, ${pincode}`);
+            }
+
+            return cleanName + pin;
+          }
+
+          function replacePlaceholders(content, village, folder) {
+            const replacements = {
+              "{{VILLAGE_NAME}}": village.n,
+              "{{VILLAGE_NAME_UPPER}}": String(village.n).toUpperCase(),
+              "{{PINCODE}}": village.p,
+              "{{VILLAGE_FOLDER}}": folder,
+              "{{VILLAGE_ID}}": village.i,
+              "{{MANDAL_ID}}": village.l,
+              "{{DISTRICT_ID}}": village.t
+            };
+
+            for (const [placeholder, value] of Object.entries(replacements)) {
+              content = content.replaceAll(placeholder, String(value));
+            }
+
+            return content;
+          }
+
+          function safeOutputPath(folder, filename) {
+            if (typeof folder !== "string" || !/^[a-z0-9_]+$/.test(folder)) {
+              fail(`Unsafe village folder name: ${folder}`);
+            }
+
+            if (
+              typeof filename !== "string" ||
+              filename.includes("/") ||
+              filename.includes("\\") ||
+              filename.startsWith(".") ||
+              filename !== path.basename(filename)
+            ) {
+              fail(`Unsafe output filename: ${filename}`);
+            }
+
+            const absolute = path.resolve(ROOT, folder, filename);
+
+            if (!absolute.startsWith(ROOT + path.sep)) {
+              fail(`Output escapes repository: ${folder}/${filename}`);
+            }
+
+            return absolute;
+          }
+
+          function writeIfChanged(relativePath, content) {
+            const absolute = path.resolve(ROOT, relativePath);
+
+            if (absolute === ROOT || !absolute.startsWith(ROOT + path.sep)) {
+              fail(`Unsafe output path: ${relativePath}`);
+            }
+
+            if (fs.existsSync(absolute)) {
+              const stat = fs.lstatSync(absolute);
+
+              if (stat.isSymbolicLink() || !stat.isFile()) {
+                fail(`Existing output is not a regular file: ${relativePath}`);
+              }
+
+              const oldContent = fs.readFileSync(absolute, "utf8");
+
+              if (oldContent === content) {
+                return false;
+              }
+            }
+
+            fs.mkdirSync(path.dirname(absolute), { recursive: true });
+
+            const temporary = absolute + ".vidhwaan-generation-tmp";
+
+            try {
+              fs.writeFileSync(temporary, content, {
+                encoding: "utf8",
+                flag: "w"
+              });
+
+              fs.renameSync(temporary, absolute);
+            } catch (error) {
+              if (fs.existsSync(temporary)) {
+                fs.rmSync(temporary, { force: true });
+              }
+
+              throw error;
+            }
+
+            return true;
+          }
+
+          function verifyRegularFile(filename) {
+            if (!fs.existsSync(filename)) {
+              fail(`Expected file is missing: ${filename}`);
+            }
+
+            const stat = fs.lstatSync(filename);
+
+            if (stat.isSymbolicLink() || !stat.isFile() || stat.size === 0) {
+              fail(`Invalid or empty file: ${filename}`);
+            }
+
+            return fs.readFileSync(filename, "utf8");
+          }
+
+          const config = readJSON(CONFIG_FILE);
+          const villages = readJSON(DATABASE_FILE);
+
+          if (!Array.isArray(villages) || villages.length === 0) {
+            fail(`${DATABASE_FILE} must contain village records.`);
+          }
+
+          if (!config || typeof config !== "object" || Array.isArray(config)) {
+            fail("villages.json must contain a JSON object.");
+          }
+
+          if (!Array.isArray(config.selection)) {
+            fail('villages.json must contain a "selection" array.');
+          }
+
+          if (!Array.isArray(config.apps) || !Array.isArray(config.files)) {
+            fail('villages.json must contain "apps" and "files" arrays.');
+          }
+
+          const FIELDS = {
+            state: "s",
+            district: "t",
+            mandal: "l",
+            village: "i",
+            villageName: "n",
+            mandalName: "m",
+            districtName: "d",
+            pincode: "p"
+          };
+
+          const requiredFields = Object.values(FIELDS);
+
+          villages.forEach((village, index) => {
+            if (!village || typeof village !== "object" || Array.isArray(village)) {
+              fail(`Invalid database record at position ${index + 1}.`);
+            }
+
+            for (const field of requiredFields) {
+              if (
+                village[field] === undefined ||
+                village[field] === null ||
+                String(village[field]).trim() === ""
+              ) {
+                fail(`Missing "${field}" in database record ${index + 1}.`);
+              }
+            }
+
+            for (const field of ["s", "t", "l", "i"]) {
+              normalizeCode(village[field]);
+            }
+          });
+
+          let appsMode;
+
+          if (config.apps.length === 0) {
+            appsMode = "full";
+          } else if (config.apps.length === 1 && config.apps[0] === "merge") {
+            appsMode = "merge";
+          } else {
+            fail('The "apps" array must be [] or ["merge"].');
+          }
+
+          const selectiveFiles = [];
+
+          for (const filename of config.files) {
+            if (
+              typeof filename !== "string" ||
+              !filename.trim() ||
+              filename !== filename.trim() ||
+              !ALLOWED_SELECTIVE_FILES.has(filename)
+            ) {
+              fail(`Unsupported selective filename: ${filename}`);
+            }
+
+            if (selectiveFiles.includes(filename)) {
+              fail(`Duplicate selective filename: ${filename}`);
+            }
+
+            selectiveFiles.push(filename);
+          }
+
+          if (appsMode === "full" && selectiveFiles.length > 0) {
+            appsMode = "selective";
+          }
+
+          if (appsMode === "merge" && selectiveFiles.includes("apps.json")) {
+            fail('Do not include "apps.json" in files when apps is ["merge"]. Merge mode must preserve existing village applications.');
+          }
+
+          const selectorFields = {
+            s: FIELDS.state,
+            t: FIELDS.district,
+            l: FIELDS.mandal,
+            i: FIELDS.village
+          };
+
+          const selectors = [];
+
+          for (const entry of config.selection) {
+            if (typeof entry !== "string") {
+              fail("Every selection entry must be a string.");
+            }
+
+            const match = entry.trim().match(/^(s|t|l|i):([0-9]+(?:,[0-9]+)*)$/i);
+
+            if (!match) {
+              fail(`Invalid selector "${entry}". Use s:, t:, l: or i: followed by numeric IDs.`);
+            }
+
+            const type = match[1].toLowerCase();
+            const codes = [...new Set(match[2].split(",").map(normalizeCode))];
+
+            selectors.push({
+              type,
+              field: selectorFields[type],
+              codes
+            });
+          }
+
+          if (selectors.length === 0) {
+            fail("Selection is empty. No village operations will be performed.");
+          }
+
+          for (const selector of selectors) {
+            const available = new Set(
+              villages.map(village => normalizeCode(village[selector.field]))
+            );
+
+            for (const code of selector.codes) {
+              if (!available.has(code)) {
+                fail(`Unknown ${selector.type} ID "${code}" in database.`);
+              }
+            }
+          }
+
+          const selectedRecords = villages.filter(village =>
+            selectors.some(selector =>
+              selector.codes.includes(normalizeCode(village[selector.field]))
+            )
+          );
+
+          if (selectedRecords.length === 0) {
+            fail("No villages matched the configured selection.");
+          }
+
+          const folderOccurrences = new Map();
+
+          const villageJobs = selectedRecords.map(village => {
+            const baseFolder = makeFolderName(village.n, village.p);
+            const occurrence = folderOccurrences.get(baseFolder) || 0;
+
+            folderOccurrences.set(baseFolder, occurrence + 1);
+
+            const folder = occurrence === 0
+              ? baseFolder
+              : baseFolder + normalizeCode(village.i);
+
+            return {
+              folder,
+              village
+            };
+          });
+
+          const folders = villageJobs.map(item => item.folder);
+
+          if (new Set(folders).size !== folders.length) {
+            fail("Village folder collision detected even after appending village IDs.");
+          }
+
+          const requiredSources = new Set();
+
+          if (appsMode === "full") {
+            for (const filename of FULL_APP_SOURCES) {
+              requiredSources.add(filename);
+            }
+          }
+
+          if (appsMode === "merge") {
+            requiredSources.add("apps.json");
+          }
+
+          for (const filename of selectiveFiles) {
+            requiredSources.add(filename);
+          }
+
+          const sources = new Map();
+
+          for (const filename of requiredSources) {
+            if (!ROOT_PROTECTION_ALLOWED.has(filename)) {
+              fail(`Root source is not allowed for protection: ${filename}`);
+            }
+
+            sources.set(filename, readText(filename));
+          }
+
+          let rootApps = null;
+          let rootApplicationEntries = [];
+          let rootVideoEntries = [];
+
+          if (appsMode === "merge" || appsMode === "full") {
+            rootApps = readJSON("apps.json");
+
+            if (!Array.isArray(rootApps)) {
+              fail("Root apps.json must contain a JSON array.");
+            }
+
+            const rootIds = new Set();
+            const rootVideoUrls = new Set();
+            let videosStarted = false;
+
+            for (let index = 0; index < rootApps.length; index++) {
+              const entry = rootApps[index];
+
+              if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+                fail(`Invalid entry at position ${index + 1} in root apps.json.`);
+              }
+
+              if (entry.type === "video") {
+                videosStarted = true;
+
+                if (typeof entry.title !== "string" || !entry.title.trim()) {
+                  fail(`Video entry ${index + 1} in root apps.json requires a title.`);
+                }
+
+                if (
+                  typeof entry.youtube !== "string" ||
+                  !/^https?:\/\//i.test(entry.youtube.trim())
+                ) {
+                  fail(`Video entry "${entry.title}" requires a valid HTTP(S) youtube URL.`);
+                }
+
+                const videoUrl = entry.youtube.trim().replace(/\/+$/, "").toLowerCase();
+
+                if (rootVideoUrls.has(videoUrl)) {
+                  fail(`Duplicate video URL in root apps.json: ${entry.youtube}`);
+                }
+
+                rootVideoUrls.add(videoUrl);
+                rootVideoEntries.push(entry);
+                continue;
+              }
+
+              if (videosStarted) {
+                fail('All type="video" entries must appear after application entries in root apps.json.');
+              }
+
+              if (typeof entry.id !== "string" && typeof entry.id !== "number") {
+                fail(`Application entry ${index + 1} in root apps.json must have an id.`);
+              }
+
+              const id = String(entry.id).trim();
+
+              if (!id) {
+                fail(`Application entry ${index + 1} in root apps.json has an empty id.`);
+              }
+
+              const normalizedId = id.toLowerCase();
+
+              if (rootIds.has(normalizedId)) {
+                fail(`Duplicate application ID in root apps.json: ${id}`);
+              }
+
+              rootIds.add(normalizedId);
+              rootApplicationEntries.push(entry);
+            }
+          }
+
+          const villageTargets = new Set();
+
+          // Protect every approved root-level file in every generation mode.
+          const rootTargets = new Set(ROOT_PROTECTION_ALLOWED);
+
+          for (const filename of rootTargets) {
+            verifyRegularFile(filename);
+          }
+
+          if (rootTargets.size === 0) {
+            fail("No root source files were selected for protection.");
+          }
+
+          let generatedCount = 0;
+          let mergedVillageCount = 0;
+          let addedAppCount = 0;
+          let addedVideoCount = 0;
+          let changedFileCount = 0;
+
+          console.log("========================================");
+          console.log("VIDHWAAN VILLAGE APP PROCESSING");
+          console.log("========================================");
+          console.log(`Database records: ${villages.length}`);
+          console.log(`Selected villages: ${villageJobs.length}`);
+          console.log(`Apps mode: ${appsMode}`);
+          console.log(`Selective files: ${selectiveFiles.length ? selectiveFiles.join(", ") : "(none)"}`);
+
+          selectors.forEach(selector => {
+            console.log(`${selector.type}: ${selector.codes.join(", ")}`);
+          });
+
+          for (const item of villageJobs) {
+            const folder = item.folder;
+            const village = item.village;
+            const villageTargetsBefore = villageTargets.size;
+
+            if (appsMode === "full") {
+              const outputs = {
+                "index.html": replacePlaceholders(sources.get("template.html"), village, folder),
+                "market.html": replacePlaceholders(sources.get("market.html"), village, folder),
+                "manifest.json": replacePlaceholders(sources.get("manifest.json"), village, folder),
+                "sw.js": replacePlaceholders(sources.get("sw.js"), village, folder),
+                "apps.json": replacePlaceholders(sources.get("apps.json"), village, folder)
+              };
+
+              for (const filename of ["manifest.json", "apps.json"]) {
+                try {
+                  JSON.parse(outputs[filename]);
+                } catch (error) {
+                  fail(`Generated ${filename} is invalid for ${village.n}: ${error.message}`);
+                }
+              }
+
+              for (const [filename, content] of Object.entries(outputs)) {
+                const absolute = safeOutputPath(folder, filename);
+                const relative = `${folder}/${filename}`;
+
+                if (writeIfChanged(relative, content)) {
+                  changedFileCount++;
+                }
+
+                villageTargets.add(relative);
+                verifyRegularFile(absolute);
+              }
+
+              generatedCount++;
+            }
+
+            if (appsMode === "merge") {
+              const villageAppsPath = `${folder}/apps.json`;
+              const absolute = safeOutputPath(folder, "apps.json");
+
+              if (!fs.existsSync(absolute)) {
+                fail(`Merge mode requires an existing village apps.json: ${villageAppsPath}. No automatic regeneration will be performed.`);
+              }
+
+              let existingApps;
+
+              try {
+                existingApps = JSON.parse(verifyRegularFile(absolute));
+              } catch (error) {
+                fail(`Invalid existing village apps.json in ${folder}: ${error.message}`);
+              }
+
+              if (!Array.isArray(existingApps)) {
+                fail(`Village apps.json must contain an array: ${folder}`);
+              }
+
+              const norm = value =>
+                typeof value === "string"
+                  ? value.trim().replace(/\/+$/, "").toLowerCase()
+                  : "";
+
+              const existingApplications = [];
+              const existingVideos = [];
+              const existingIds = new Set();
+              const existingUrls = new Set();
+              const existingVideoUrls = new Set();
+
+              let videosStarted = false;
+
+              for (let index = 0; index < existingApps.length; index++) {
+                const entry = existingApps[index];
+
+                if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+                  fail(`Invalid entry at position ${index + 1} in ${villageAppsPath}`);
+                }
+
+                if (entry.type === "video") {
+                  videosStarted = true;
+
+                  if (typeof entry.title !== "string" || !entry.title.trim()) {
+                    fail(`Video entry ${index + 1} in ${villageAppsPath} requires a title.`);
+                  }
+
+                  if (
+                    typeof entry.youtube !== "string" ||
+                    !/^https?:\/\//i.test(entry.youtube.trim())
+                  ) {
+                    fail(`Video entry "${entry.title}" in ${villageAppsPath} requires a valid HTTP(S) youtube URL.`);
+                  }
+
+                  const videoUrl = norm(entry.youtube);
+
+                  if (!existingVideoUrls.has(videoUrl)) {
+                    existingVideoUrls.add(videoUrl);
+                    existingVideos.push(entry);
+                  }
+
+                  continue;
+                }
+
+                if (videosStarted) {
+                  fail(`Application entries must appear before videos in ${villageAppsPath}.`);
+                }
+
+                if (typeof entry.id !== "string" && typeof entry.id !== "number") {
+                  fail(`Existing application entry ${index + 1} has no valid id in ${villageAppsPath}`);
+                }
+
+                const id = String(entry.id).trim();
+
+                if (!id) {
+                  fail(`Existing application entry ${index + 1} has an empty id in ${villageAppsPath}`);
+                }
+
+                const normalizedId = id.toLowerCase();
+
+                if (existingIds.has(normalizedId)) {
+                  fail(`Duplicate application ID in ${villageAppsPath}: ${id}`);
+                }
+
+                existingIds.add(normalizedId);
+
+                const url = norm(entry.url);
+
+                if (url) {
+                  existingUrls.add(url);
+                }
+
+                existingApplications.push(entry);
+              }
+
+              const rootIds = new Set(
+                rootApplicationEntries.map(app => String(app.id).trim().toLowerCase())
+              );
+
+              const rootUrls = new Set(
+                rootApplicationEntries.map(app => norm(app.url)).filter(Boolean)
+              );
+
+              const villageOnlyApplications = existingApplications.filter(entry => {
+                const id = String(entry.id).trim().toLowerCase();
+                const url = norm(entry.url);
+
+                return !rootIds.has(id) && !(url && rootUrls.has(url));
+              });
+
+              const addedHere = rootApplicationEntries.filter(app => {
+                const id = String(app.id).trim().toLowerCase();
+                const url = norm(app.url);
+
+                return !existingIds.has(id) && !(url && existingUrls.has(url));
+              }).length;
+
+              let addedVideosHere = 0;
+
+              for (const video of rootVideoEntries) {
+                const videoUrl = norm(video.youtube);
+
+                if (existingVideoUrls.has(videoUrl)) {
+                  continue;
+                }
+
+                existingVideoUrls.add(videoUrl);
+                existingVideos.push(video);
+                addedVideosHere++;
+              }
+
+              const mergedApps = [
+                ...rootApplicationEntries,
+                ...villageOnlyApplications,
+                ...existingVideos
+              ];
+
+              const output = JSON.stringify(mergedApps);
+
+              if (writeIfChanged(villageAppsPath, output)) {
+                changedFileCount++;
+              }
+
+              villageTargets.add(villageAppsPath);
+              verifyRegularFile(absolute);
+
+              const finalApps = readJSON(villageAppsPath);
+
+              if (!Array.isArray(finalApps) || finalApps.length !== mergedApps.length) {
+                fail(`Merge verification failed for ${villageAppsPath}`);
+              }
+
+              for (let index = 0; index < rootApplicationEntries.length; index++) {
+                if (
+                  JSON.stringify(finalApps[index]) !==
+                  JSON.stringify(rootApplicationEntries[index])
+                ) {
+                  fail(`Root application ordering verification failed in ${villageAppsPath}`);
+                }
+              }
+
+              const finalVideoStart = finalApps.findIndex(
+                entry => entry && entry.type === "video"
+              );
+
+              if (
+                finalVideoStart !== -1 &&
+                finalApps.slice(finalVideoStart).some(
+                  entry => !entry || entry.type !== "video"
+                )
+              ) {
+                fail(`Video ordering verification failed for ${villageAppsPath}`);
+              }
+
+              console.log(
+                `MERGE: ${folder} | Root apps in exact order ${rootApplicationEntries.length} | New apps ${addedHere} | Village-only apps preserved ${villageOnlyApplications.length} | Videos added ${addedVideosHere}`
+              );
+
+              mergedVillageCount++;
+              addedAppCount += addedHere;
+              addedVideoCount += addedVideosHere;
+            }
+
+            for (const sourceFilename of selectiveFiles) {
+              let destinationFilename = sourceFilename;
+              let content = sources.get(sourceFilename);
+
+              if (sourceFilename === "template.html") {
+                destinationFilename = "index.html";
+                content = replacePlaceholders(content, village, folder);
+              }
+
+              if (!VILLAGE_ALLOWED.has(destinationFilename)) {
+                fail(`Selective destination is not permitted: ${destinationFilename}`);
+              }
+
+              const relative = `${folder}/${destinationFilename}`;
+              const absolute = safeOutputPath(folder, destinationFilename);
+
+              if (writeIfChanged(relative, content)) {
+                changedFileCount++;
+              }
+
+              villageTargets.add(relative);
+              verifyRegularFile(absolute);
+
+              if (destinationFilename.endsWith(".json")) {
+                try {
+                  JSON.parse(fs.readFileSync(absolute, "utf8"));
+                } catch (error) {
+                  fail(`Selective JSON verification failed for ${relative}: ${error.message}`);
+                }
+              }
+            }
+
+            if (villageTargets.size === villageTargetsBefore) {
+              fail(`No output targets were generated for ${folder}.`);
+            }
+          }
+
+          const villageTargetList = [...villageTargets].sort();
+          const rootTargetList = [...rootTargets].sort();
+
+          if (villageTargetList.length === 0) {
+            fail("No village protection targets were generated.");
+          }
+
+          for (const filename of villageTargetList) {
+            verifyRegularFile(filename);
+          }
+
+          for (const filename of rootTargetList) {
+            verifyRegularFile(filename);
+          }
+
+          fs.writeFileSync(
+            VILLAGE_TARGET_FILE,
+            JSON.stringify({
+              villages: villageJobs.length,
+              files: villageTargetList
+            }),
+            "utf8"
+          );
+
+          fs.writeFileSync(
+            ROOT_TARGET_FILE,
+            JSON.stringify({
+              files: rootTargetList
+            }),
+            "utf8"
+          );
+
+          console.log("----------------------------------------");
+          console.log(`Selected villages: ${villageJobs.length}`);
+          console.log(`Full regenerations: ${generatedCount}`);
+          console.log(`Merge operations: ${mergedVillageCount}`);
+          console.log(`Applications added: ${addedAppCount}`);
+          console.log(`Videos added: ${addedVideoCount}`);
+          console.log(`Files changed: ${changedFileCount}`);
+          console.log(`Village protection targets: ${villageTargetList.length}`);
+          console.log(`Root protection targets: ${rootTargetList.length}`);
+          console.log("----------------------------------------");
+          console.log("VILLAGE PROCESSING COMPLETED SUCCESSFULLY.");
+
+          NODE
+
+      - name: Verify Protection Manifests
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          node <<'NODE'
+          const fs = require("fs");
+
+          function readJSON(filename) {
+            if (!fs.existsSync(filename)) {
+              throw new Error(`Manifest missing: ${filename}`);
+            }
+
+            return JSON.parse(fs.readFileSync(filename, "utf8"));
+          }
+
+          const villageManifest = readJSON("vidhwaan-village-targets.json");
+          const rootManifest = readJSON("vidhwaan-root-targets.json");
+
+          if (!Array.isArray(villageManifest.files) || villageManifest.files.length === 0) {
+            throw new Error("Village protection manifest is empty.");
+          }
+
+          if (!Array.isArray(rootManifest.files) || rootManifest.files.length === 0) {
+            throw new Error("Root protection manifest is empty.");
+          }
+
+          const expectedRootFiles = [
+            "template.html",
+            "market.html",
+            "manifest.json",
+            "sw.js",
+            "apps.json",
+            "index.html",
+            "app.js",
+            "search.js",
+            "main.css",
+            "styles.css",
+            "market.js",
+            "market.css"
+          ];
+
+          const actualRootFiles = [...rootManifest.files].sort();
+          const expectedSorted = [...expectedRootFiles].sort();
+
+          if (JSON.stringify(actualRootFiles) !== JSON.stringify(expectedSorted)) {
+            throw new Error("Root protection manifest does not contain exactly all 12 approved root files.");
+          }
+
+          function validateUnique(files, type) {
+            const unique = new Set();
+
+            for (const file of files) {
+              if (
+                typeof file !== "string" ||
+                !file.trim() ||
+                file.startsWith("/") ||
+                file.includes("\\") ||
+                file.split("/").some(
+                  part => !part || part === "." || part === ".." || part.startsWith(".")
+                )
+              ) {
+                throw new Error(`Invalid ${type} target: ${file}`);
+              }
+
+              if (unique.has(file)) {
+                throw new Error(`Duplicate ${type} target: ${file}`);
+              }
+
+              if (!fs.existsSync(file)) {
+                throw new Error(`Missing ${type} target: ${file}`);
+              }
+
+              const stat = fs.lstatSync(file);
+
+              if (stat.isSymbolicLink() || !stat.isFile() || stat.size === 0) {
+                throw new Error(`Invalid ${type} file: ${file}`);
+              }
+
+              unique.add(file);
+            }
+          }
+
+          validateUnique(villageManifest.files, "village");
+          validateUnique(rootManifest.files, "root");
+
+          console.log(`Village targets verified: ${villageManifest.files.length}`);
+          console.log(`Root targets verified: ${rootManifest.files.length}`);
+          console.log("All 12 root protection files are present.");
+
+          NODE
+
+      - name: Protect Selected Village Files
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          node scripts/protect.js \
+            --targets-file vidhwaan-village-targets.json
+
+          echo "Selected village files protected."
+
+      - name: Protect Root Source Files
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          node <<'NODE'
+          const fs = require("fs");
+
+          const manifest = JSON.parse(
+            fs.readFileSync("vidhwaan-root-targets.json", "utf8")
+          );
+
+          if (!Array.isArray(manifest.files) || manifest.files.length !== 12) {
+            throw new Error("Root protection list must contain exactly 12 files.");
+          }
+
+          const allowed = new Set([
+            "template.html",
+            "market.html",
+            "manifest.json",
+            "sw.js",
+            "apps.json",
+            "index.html",
+            "app.js",
+            "search.js",
+            "main.css",
+            "styles.css",
+            "market.js",
+            "market.css"
+          ]);
+
+          for (const filename of manifest.files) {
+            if (!allowed.has(filename)) {
+              throw new Error(`Root file not allowed: ${filename}`);
+            }
+          }
+
+          const { spawnSync } = require("child_process");
+
+          const result = spawnSync(
+            "node",
+            [
+              "scripts/protect.js",
+              "--files",
+              ...manifest.files
+            ],
+            {
+              stdio: "inherit"
+            }
+          );
+
+          if (result.error) {
+            throw result.error;
+          }
+
+          if (result.status !== 0) {
+            throw new Error(`Root protection failed with exit code ${result.status}`);
+          }
+
+          NODE
+
+          echo "All 12 root source files protected."
+
+      - name: Verify All Protected Outputs
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          node <<'NODE'
+          const fs = require("fs");
+
+          const villageManifest = JSON.parse(
+            fs.readFileSync("vidhwaan-village-targets.json", "utf8")
+          );
+
+          const rootManifest = JSON.parse(
+            fs.readFileSync("vidhwaan-root-targets.json", "utf8")
+          );
+
+          const allFiles = [
+            ...villageManifest.files,
+            ...rootManifest.files
+          ];
+
+          const unique = new Set(allFiles);
+
+          if (unique.size !== allFiles.length) {
+            throw new Error("Duplicate protection target across manifests.");
+          }
+
+          for (const filename of allFiles) {
+            if (!fs.existsSync(filename)) {
+              throw new Error(`Protected output missing: ${filename}`);
+            }
+
+            const stat = fs.lstatSync(filename);
+
+            if (stat.isSymbolicLink() || !stat.isFile() || stat.size === 0) {
+              throw new Error(`Protected output invalid: ${filename}`);
+            }
+
+            const content = fs.readFileSync(filename, "utf8");
+
+            if (/[\r\n]/.test(content)) {
+              throw new Error(`Protected output is not one physical line: ${filename}`);
+            }
+
+            if (filename.endsWith(".json")) {
+              JSON.parse(content);
+            }
+
+            console.log(`PASS: ${filename}`);
+          }
+
+          console.log("----------------------------------------");
+          console.log(`Village files: ${villageManifest.files.length}`);
+          console.log(`Root files: ${rootManifest.files.length}`);
+          console.log(`Total files: ${allFiles.length}`);
+          console.log("ALL PROTECTED OUTPUTS VERIFIED.");
+          console.log("----------------------------------------");
+
+          NODE
+
+      - name: Cleanup Temporary Files and Protection Tools
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          rm -f vidhwaan-village-targets.json
+          rm -f vidhwaan-root-targets.json
+
+          rm -f scripts/protect.js
+          rmdir scripts 2>/dev/null || true
+
+          rm -rf .github
+
+          test ! -e vidhwaan-village-targets.json
+          test ! -e vidhwaan-root-targets.json
+          test ! -e scripts/protect.js
+          test ! -d .github
+
+          echo "Temporary files removed."
+          echo "Protection script removed."
+          echo "GitHub workflow directory removed."
+
+      - name: Commit and Push Generated Files
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          git config user.name "github-actions[bot]"
+          git config user.email \
+            "41898282+github-actions[bot]@users.noreply.github.com"
+
+          node <<'NODE'
+          const { execFileSync } = require("child_process");
+
+          const status = execFileSync(
+            "git",
+            ["status", "--porcelain", "-z"],
+            { encoding: "utf8" }
+          );
+
+          const entries = status.split("\0").filter(Boolean);
+
+          const allowedRoot = new Set([
+            "template.html",
+            "market.html",
+            "manifest.json",
+            "sw.js",
+            "apps.json",
+            "index.html",
+            "app.js",
+            "search.js",
+            "main.css",
+            "styles.css",
+            "market.js",
+            "market.css"
+          ]);
+
+          const pathsToStage = new Set();
+
+          for (const entry of entries) {
+            const filename = entry.slice(3);
+
+            if (!filename) {
+              continue;
+            }
+
+            if (filename.startsWith(".github/")) {
+              pathsToStage.add(filename);
+              continue;
+            }
+
+            if (filename === "scripts/protect.js") {
+              pathsToStage.add(filename);
+              continue;
+            }
+
+            if (allowedRoot.has(filename)) {
+              pathsToStage.add(filename);
+              continue;
+            }
+
+            if (
+              filename === "vidhwaan-village-targets.json" ||
+              filename === "vidhwaan-root-targets.json"
+            ) {
+              continue;
+            }
+
+            const parts = filename.split("/");
+
+            if (
+              parts.length >= 2 &&
+              parts[0] &&
+              !parts[0].startsWith(".") &&
+              !parts.some(
+                part =>
+                  part.startsWith(".") ||
+                  part.endsWith(".tmp") ||
+                  part.includes("generation-tmp")
+              )
+            ) {
+              pathsToStage.add(filename);
+            }
+          }
+
+          const paths = [...pathsToStage];
+
+          if (paths.length === 0) {
+            console.log("No intended changes found.");
+            process.exit(0);
+          }
+
+          execFileSync("git", ["add", "--", ...paths], {
+            stdio: "inherit"
+          });
+
+          console.log(`Explicitly staged ${paths.length} paths.`);
+
+          NODE
+
+          git diff --cached --check
+
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+
+          git status --short
+
+          git commit -m \
+            "Generate and protect selected village applications"
+
+          git fetch origin main
+          git rebase --autostash origin/main
+          git push origin HEAD:main
+
+          echo "========================================"
+          echo "VIDHWAAN VILLAGE PROCESS COMPLETED"
+          echo "========================================"
+          echo "Village operations completed."
+          echo "Affected village files protected."
+          echo "All 12 root files protected."
+          echo "All protected files verified."
+          echo "Temporary files removed."
+          echo "Protection script removed."
+          echo "GitHub workflow directory removed."
