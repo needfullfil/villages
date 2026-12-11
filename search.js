@@ -1,1 +1,889 @@
-const _0x4a3ba3=_0x2928;(function(_0x89d19e,_0x2c6911){const _0x1b7225=_0x2928,_0xb5cf93=_0x89d19e();while(!![]){try{const _0x15640f=parseInt(_0x1b7225(0x1a9))/0x1*(-parseInt(_0x1b7225(0x141))/0x2)+-parseInt(_0x1b7225(0x190))/0x3+parseInt(_0x1b7225(0x1d1))/0x4*(parseInt(_0x1b7225(0x197))/0x5)+parseInt(_0x1b7225(0x15d))/0x6+parseInt(_0x1b7225(0x19e))/0x7*(parseInt(_0x1b7225(0x1c3))/0x8)+parseInt(_0x1b7225(0x15a))/0x9*(-parseInt(_0x1b7225(0x194))/0xa)+parseInt(_0x1b7225(0x154))/0xb*(parseInt(_0x1b7225(0x1a8))/0xc);if(_0x15640f===_0x2c6911)break;else _0xb5cf93['push'](_0xb5cf93['shift']());}catch(_0x474a6e){_0xb5cf93['push'](_0xb5cf93['shift']());}}}(_0x15b0,0x89d44));const form=document[_0x4a3ba3(0x1c7)+_0x4a3ba3(0x156)]('searchFo'+'rm'),input=document[_0x4a3ba3(0x1c7)+_0x4a3ba3(0x156)](_0x4a3ba3(0x125)+'put'),button=document['getEleme'+'ntById'](_0x4a3ba3(0x17c)+'tton'),results=document[_0x4a3ba3(0x1c7)+_0x4a3ba3(0x156)](_0x4a3ba3(0x109)),status=document[_0x4a3ba3(0x1c7)+_0x4a3ba3(0x156)](_0x4a3ba3(0x1a3)+'ea'),empty=document[_0x4a3ba3(0x1c7)+_0x4a3ba3(0x156)](_0x4a3ba3(0x1ae)+'te');let villages=[],villageFolders=new Map();async function loadVillages(){const _0x2db77b=_0x4a3ba3;try{const _0x5020c5={};_0x5020c5[_0x2db77b(0x1b0)]=_0x2db77b(0x176);const _0x2a09a4=await fetch('01667372'+_0x2db77b(0x19f),_0x5020c5);if(!_0x2a09a4['ok'])throw new Error(_0x2db77b(0x127)+'o\x20load\x200'+_0x2db77b(0x164)+_0x2db77b(0x11e)+_0x2db77b(0x157)+_0x2a09a4[_0x2db77b(0x158)]);if(villages=await _0x2a09a4[_0x2db77b(0x17b)](),!Array[_0x2db77b(0x120)](villages))throw new Error('01667372'+_0x2db77b(0x193)+_0x2db77b(0x1a4)+_0x2db77b(0x1c0)+'SON\x20arra'+'y.');assignFolderNames(),console[_0x2db77b(0x174)](_0x2db77b(0x1bb)+villages[_0x2db77b(0x117)]+(_0x2db77b(0x1a2)+'Pradesh\x20'+_0x2db77b(0x128)+'.'));}catch(_0x5156a8){console['error'](_0x5156a8),villages=[],villageFolders['clear'](),status[_0x2db77b(0x159)+_0x2db77b(0x123)]=_0x2db77b(0x1aa)+_0x2db77b(0x136)+_0x2db77b(0x11f)+'adesh\x20vi'+'llage\x20da'+_0x2db77b(0x16f)+_0x2db77b(0x16d)+'ry\x20again'+_0x2db77b(0x1c4);}}function normalizeFolderName(_0x15d4d8){const _0x351eaf=_0x4a3ba3;return String(_0x15d4d8)[_0x351eaf(0x17a)+_0x351eaf(0x1b1)]()[_0x351eaf(0x1b8)+'e'](_0x351eaf(0x170))[_0x351eaf(0x19a)](/[^\w]/g,'');}function assignFolderNames(){const _0x139509=_0x4a3ba3;villageFolders[_0x139509(0x12e)]();const _0x420a93=new Map();for(const _0x3b21ec of villages){const _0x3c13e3=normalizeFolderName(_0x3b21ec['n'])+String(_0x3b21ec['p']),_0x655ed4=(_0x420a93[_0x139509(0x10f)](_0x3c13e3)||0x0)+0x1;_0x420a93['set'](_0x3c13e3,_0x655ed4);const _0x4baa12=0x1===_0x655ed4?_0x3c13e3:_0x3c13e3+String(_0x3b21ec['i']);villageFolders[_0x139509(0x1be)](String(_0x3b21ec['i']),_0x4baa12);}}function folderName(_0x440346){const _0x363bb7=_0x4a3ba3;return villageFolders[_0x363bb7(0x10f)](String(_0x440346['i']))||normalizeFolderName(_0x440346['n'])+String(_0x440346['p']);}function _0x2928(_0x220fdc,_0x4ff8bc){_0x220fdc=_0x220fdc-0x108;const _0x15b074=_0x15b0();let _0x292881=_0x15b074[_0x220fdc];if(_0x2928['JajymS']===undefined){var _0x216d92=function(_0x460740){const _0x1c1050='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=';let _0x4618ae='',_0x157a0e='';for(let _0x5020c5=0x0,_0x2a09a4,_0x5156a8,_0x15d4d8=0x0;_0x5156a8=_0x460740['charAt'](_0x15d4d8++);~_0x5156a8&&(_0x2a09a4=_0x5020c5%0x4?_0x2a09a4*0x40+_0x5156a8:_0x5156a8,_0x5020c5++%0x4)?_0x4618ae+=String['fromCharCode'](0xff&_0x2a09a4>>(-0x2*_0x5020c5&0x6)):0x0){_0x5156a8=_0x1c1050['indexOf'](_0x5156a8);}for(let _0x420a93=0x0,_0x3b21ec=_0x4618ae['length'];_0x420a93<_0x3b21ec;_0x420a93++){_0x157a0e+='%'+('00'+_0x4618ae['charCodeAt'](_0x420a93)['toString'](0x10))['slice'](-0x2);}return decodeURIComponent(_0x157a0e);};_0x2928['yISuPI']=_0x216d92,_0x2928['iLyoSb']={},_0x2928['JajymS']=!![];}const _0x4a10f1=_0x15b074[0x0];_0x2928['zJzRYd']!==_0x4a10f1&&(_0x2928['iLyoSb']={},_0x2928['zJzRYd']=_0x4a10f1);const _0x32a670=_0x2928['iLyoSb'][_0x220fdc];return _0x32a670===undefined?(_0x292881=_0x2928['yISuPI'](_0x292881),_0x2928['iLyoSb'][_0x220fdc]=_0x292881):_0x292881=_0x32a670,_0x292881;}function description(_0x1ffa66,_0x2603b5,_0x597a98,_0x1c575d){const _0x4bdd80=_0x4a3ba3;return _0x1ffa66+(_0x4bdd80(0x112)+_0x4bdd80(0x15b)+_0x4bdd80(0x185))+_0x597a98+(_0x4bdd80(0x198)+'\x20')+_0x1c575d+(_0x4bdd80(0x178)+_0x4bdd80(0x169)+_0x4bdd80(0x1cd)+_0x4bdd80(0x12b)+_0x4bdd80(0x149)+_0x4bdd80(0x124)+_0x4bdd80(0x161)+_0x4bdd80(0x16e))+_0x1ffa66+'\x20('+_0x2603b5+('),\x20Andhr'+_0x4bdd80(0x1cd)+'h.\x20Acces'+'s\x20Vidhwa'+'an\x20apps,'+_0x4bdd80(0x1af)+_0x4bdd80(0x116)+_0x4bdd80(0x11c)+_0x4bdd80(0x182)+_0x4bdd80(0x1b4)+_0x4bdd80(0x110)+_0x4bdd80(0x10c)+_0x4bdd80(0x18b)+_0x4bdd80(0x130)+_0x4bdd80(0x140)+_0x4bdd80(0x114)+_0x4bdd80(0x133)+'ommunity'+'\x20resourc'+_0x4bdd80(0x13f)+_0x4bdd80(0x1a0));}function score(_0x5c32cc,_0x379f6c){const _0x4c21cd=_0x4a3ba3,_0x5bded2=String(_0x5c32cc['n'])[_0x4c21cd(0x17a)+_0x4c21cd(0x1b1)](),_0xafb666=String(_0x5c32cc['p']);return String(_0x5c32cc['i']??'')===_0x379f6c?0x4b0:_0x5bded2===_0x379f6c?0x3e8:_0x5bded2[_0x4c21cd(0x19d)+'th'](_0x379f6c)?0x320:_0x5bded2['includes'](_0x379f6c)?0x258:_0xafb666[_0x4c21cd(0x19d)+'th'](_0x379f6c)?0x190:_0xafb666[_0x4c21cd(0x192)](_0x379f6c)?0xc8:0x0;}function searchVillages(_0x47f0bd){const _0x16496e=_0x4a3ba3,_0x3a0c53=_0x47f0bd['trim']()[_0x16496e(0x17a)+_0x16496e(0x1b1)](),_0x1f2dc2=villages[_0x16496e(0x12f)](_0x46bd73=>String(_0x46bd73['i']??'')===_0x3a0c53);if(_0x3a0c53[_0x16496e(0x117)]<0x3&&!_0x1f2dc2)return status['innerHTM'+'L']='Please\x20e'+'nter\x20at\x20'+_0x16496e(0x184)+_0x16496e(0x166)+_0x16496e(0x1b2)+_0x16496e(0x17f)+_0x16496e(0x1b7)+_0x16496e(0x189)+_0x16496e(0x180)+_0x16496e(0x19c),results[_0x16496e(0x175)]=!0x0,void(empty[_0x16496e(0x175)]=!0x0);results[_0x16496e(0x175)]=!0x0,empty['hidden']=!0x0,requestAnimationFrame(()=>{const _0x2fa5ff=_0x16496e;renderResults(villages[_0x2fa5ff(0x171)](_0xfc4053=>({..._0xfc4053,'score':score(_0xfc4053,_0x3a0c53)}))[_0x2fa5ff(0x155)](_0x4bd719=>_0x4bd719[_0x2fa5ff(0x1d2)]>0x0)[_0x2fa5ff(0x195)]((_0x17d721,_0x572d48)=>_0x572d48[_0x2fa5ff(0x1d2)]-_0x17d721['score']||String(_0x17d721['n'])[_0x2fa5ff(0x16a)+_0x2fa5ff(0x13d)](String(_0x572d48['n'])))[_0x2fa5ff(0x1c5)](0x0,0x32),_0x3a0c53);});}function highlight(_0x15bfa1,_0xbf3b){const _0x494e07=_0x4a3ba3;if(!_0xbf3b)return String(_0x15bfa1);const _0x170c0c=_0xbf3b['replace'](/[.*+?^${}()|[\]\\]/g,_0x494e07(0x1a7));return String(_0x15bfa1)[_0x494e07(0x19a)](new RegExp('('+_0x170c0c+')','ig'),_0x494e07(0x1b3)+_0x494e07(0x129));}function createResult(_0x4e9fc1,_0x29dd51){const _0x25449c=_0x4a3ba3,_0x58f9ea=folderName(_0x4e9fc1);return _0x25449c(0x1ce)+_0x25449c(0x132)+_0x25449c(0x138)+_0x25449c(0x118)+_0x25449c(0x1b5)+_0x25449c(0x11d)+_0x25449c(0x137)+_0x25449c(0x135)+_0x25449c(0x122)+'\x20\x20\x20role='+_0x25449c(0x1bd)+_0x25449c(0x181)+'ta-url=\x22'+'/'+encodeURIComponent(_0x58f9ea)+(_0x25449c(0x131)+_0x25449c(0x153)+'\x20<h2\x0a\x0a\x20\x20'+'\x20\x20\x20\x20\x20\x20cl'+_0x25449c(0x118)+'ultTitle'+_0x25449c(0x165)+'\x20>\x0a\x0a\x20\x20\x20\x20'+_0x25449c(0x196))+highlight(_0x4e9fc1['n'],_0x29dd51)+('\x0a\x0a\x20\x20\x20\x20\x20\x20'+_0x25449c(0x111)+_0x25449c(0x172)+_0x25449c(0x13b)+'\x20\x20\x20class'+_0x25449c(0x179)+_0x25449c(0x1b9)+_0x25449c(0x15c)+'\x20\x20\x20\x20\x20\x20\x20\x20'+_0x25449c(0x180)+_0x25449c(0x1c2)+'\x20\x20\x20')+(_0x4e9fc1['i']??'N/A')+('\x20•\x0a\x0a\x20\x20\x20\x20'+_0x25449c(0x196))+_0x4e9fc1['m']+(_0x25449c(0x126)+'•\x0a\x0a\x20\x20\x20\x20\x20'+_0x25449c(0x147))+_0x4e9fc1['d']+(_0x25449c(0x178)+'t\x20•\x0a\x0a\x20\x20\x20'+_0x25449c(0x14e)+_0x25449c(0x13c)+'esh\x20•\x0a\x0a\x20'+_0x25449c(0x188)+_0x25449c(0x146)+'\x20\x20\x20\x20\x20\x20\x20')+_0x4e9fc1['p']+('\x0a\x0a\x20\x20\x20\x20\x20\x20'+_0x25449c(0x1c6)+_0x25449c(0x15f)+'\x0a\x0a\x20\x20\x20\x20\x20\x20'+'\x20\x20class='+_0x25449c(0x115)+_0x25449c(0x11a)+_0x25449c(0x191)+_0x25449c(0x1bc)+_0x25449c(0x10b))+description(_0x4e9fc1['n'],_0x4e9fc1['p'],_0x4e9fc1['m'],_0x4e9fc1['d'])+('\x0a\x0a\x20\x20\x20\x20\x20\x20'+_0x25449c(0x18e)+_0x25449c(0x113)+_0x25449c(0x1a5));}function renderResults(_0x17d7a4,_0x355975){const _0x23e8ec=_0x4a3ba3;if(0x0===_0x17d7a4[_0x23e8ec(0x117)])return results['hidden']=!0x0,empty[_0x23e8ec(0x175)]=!0x1,void(status[_0x23e8ec(0x159)+_0x23e8ec(0x123)]='No\x20match'+_0x23e8ec(0x177)+'ra\x20Prade'+_0x23e8ec(0x150)+_0x23e8ec(0x1ca)+'d.');empty['hidden']=!0x0,results[_0x23e8ec(0x175)]=!0x1,status['innerHTM'+'L']=_0x23e8ec(0x173)+_0x23e8ec(0x18f)+_0x17d7a4[_0x23e8ec(0x117)]+(_0x23e8ec(0x162)+_0x23e8ec(0x142)+_0x23e8ec(0x1ab)+_0x23e8ec(0x12d)),results[_0x23e8ec(0x199)+'L']=_0x23e8ec(0x17d)+_0x23e8ec(0x1c8)+_0x23e8ec(0x10d)+_0x23e8ec(0x148)+_0x23e8ec(0x1ba)+_0x23e8ec(0x1bc)+_0x23e8ec(0x14d)+_0x23e8ec(0x14b)+_0x23e8ec(0x152)+_0x23e8ec(0x1c6)+_0x23e8ec(0x196)+_0x17d7a4[_0x23e8ec(0x171)](_0x299af9=>createResult(_0x299af9,_0x355975))['join']('')+_0x23e8ec(0x18d);}async function init(){const _0x20342c=_0x4a3ba3;results[_0x20342c(0x175)]=!0x0,empty[_0x20342c(0x175)]=!0x0,button[_0x20342c(0x163)]=!0x0,input[_0x20342c(0x163)]=!0x0,status[_0x20342c(0x199)+'L']=_0x20342c(0x11b)+'Andhra\x20P'+_0x20342c(0x1ad)+_0x20342c(0x14a)+_0x20342c(0x1cc)+'..',await loadVillages(),button[_0x20342c(0x163)]=!0x1,input['disabled']=!0x1,0x0!==villages[_0x20342c(0x117)]?(status[_0x20342c(0x199)+'L']=_0x20342c(0x15e)+_0x20342c(0x18a)+_0x20342c(0x1bf)+villages[_0x20342c(0x117)]['toLocale'+_0x20342c(0x12c)]()+('</strong'+'>\x20villag'+_0x20342c(0x1c1)+_0x20342c(0x13e)+_0x20342c(0x119)+'.'),input[_0x20342c(0x1c9)]()):status['textCont'+_0x20342c(0x123)]=_0x20342c(0x145)+_0x20342c(0x1ad)+'illage\x20d'+_0x20342c(0x139)+'is\x20empty'+'\x20or\x20coul'+'d\x20not\x20be'+_0x20342c(0x1a6);}results[_0x4a3ba3(0x16b)+_0x4a3ba3(0x18c)]('click',_0x12540f=>{const _0x33ec46=_0x4a3ba3,_0x2c346c=_0x12540f['target'][_0x33ec46(0x19b)](_0x33ec46(0x13a)+_0x33ec46(0x167));_0x2c346c&&(window[_0x33ec46(0x187)][_0x33ec46(0x1cb)]=_0x2c346c['dataset'][_0x33ec46(0x168)]);}),results[_0x4a3ba3(0x16b)+_0x4a3ba3(0x18c)](_0x4a3ba3(0x14f),_0x3784f1=>{const _0x108c7a=_0x4a3ba3;if(_0x108c7a(0x108)!==_0x3784f1[_0x108c7a(0x143)])return;const _0x35a7da=_0x3784f1['target']['closest'](_0x108c7a(0x13a)+_0x108c7a(0x167));_0x35a7da&&(window[_0x108c7a(0x187)][_0x108c7a(0x1cb)]=_0x35a7da[_0x108c7a(0x10a)][_0x108c7a(0x168)]);}),form[_0x4a3ba3(0x16b)+_0x4a3ba3(0x18c)](_0x4a3ba3(0x121),_0x4fdbef=>{const _0x4bdba0=_0x4a3ba3;_0x4fdbef[_0x4bdba0(0x1d0)+_0x4bdba0(0x14c)](),searchVillages(input['value']);}),input[_0x4a3ba3(0x16b)+_0x4a3ba3(0x18c)](_0x4a3ba3(0x14f),_0x2555ca=>{const _0x5e1490=_0x4a3ba3;_0x5e1490(0x108)===_0x2555ca['key']&&(_0x2555ca['preventD'+_0x5e1490(0x14c)](),searchVillages(input[_0x5e1490(0x17e)]));}),button['addEvent'+'Listener'](_0x4a3ba3(0x151),_0x5ad67e=>{const _0x1236cb=_0x4a3ba3;_0x5ad67e['preventD'+_0x1236cb(0x14c)](),searchVillages(input[_0x1236cb(0x17e)]);}),window[_0x4a3ba3(0x16b)+_0x4a3ba3(0x18c)](_0x4a3ba3(0x186),()=>{const _0x94bc1e=_0x4a3ba3,_0x2e8d55=new URLSearchParams(window[_0x94bc1e(0x187)]['search'])[_0x94bc1e(0x10f)]('q');_0x2e8d55&&(input[_0x94bc1e(0x17e)]=_0x2e8d55,searchVillages(_0x2e8d55));}),init(),console[_0x4a3ba3(0x174)](_0x4a3ba3(0x10e)+'\x20PRADESH'+_0x4a3ba3(0x1b6)+'S',_0x4a3ba3(0x16c)+_0x4a3ba3(0x183)+_0x4a3ba3(0x134)+'font-siz'+_0x4a3ba3(0x160)+_0x4a3ba3(0x1a1)+_0x4a3ba3(0x1cf)+_0x4a3ba3(0x1ac)),console[_0x4a3ba3(0x174)]('Powered\x20'+_0x4a3ba3(0x12a)+_0x4a3ba3(0x144));function _0x15b0(){const _0x5354db=['BgvHC3qGphm','DgvKigLUia','Bg9Hza','Bg9JyxrPB24','icaGicaGifa','BIbLEgfJDca','CM9TidXZDhi','A2v0CgXHy2u','tgLZDgvUzxi','cGOGicaG','pc9WpGOkica','phn0CM9UzZ4','mJm4odq3ngnwDMXtqq','B24IcGOGica','Aw5JBhvKzxm','ntyUANnVBIa','nJbHze9KvhO','C29YDa','icaGia','mte3odiWAKDrC3PV','ie1HBMrHBcW','Aw5Uzxjive0','CMvWBgfJzq','y2XVC2vZDa','suqU','C3rHCNrZv2K','mZiYq3vxuLPv','ntyUANnVBG','zsbWBgfJzs4','icaGigzVBNq','iefUzgHYysa','C3rHDhvZqxi','BxvZDcbJB24','y2XLpGOkica','igXVywrLzc4','xcqM','ntyYmta2ng1UyKPcAG','mti5mwPSvwXMBa','vw5HyMXLihq','BMCGDMLSBge','yM9SzdSkica','CMfKzxnOihy','zw1WDhLtDge','igDVDMvYBM0','y2fJAgu','yxnL','y2HHCMfJDgu','pg1HCMS+jde','igvTzxjNzw4','DwX0sxrLBsa','ifzjteXbr0u','BMC+ig9Yige','BM9YBwfSAxO','twv0ysikcIa','B3vUDcikcIa','tg9HzgvKia','icaGpGOkica','iMXPBMSIcGO','C2v0','B25NpG','DgfPBIbHieO','zxmGywnYB3m','suqkicaGica','nZi1nK9jsfriwa','igXHDgvYlG','C2XPy2u','pc9KAxy+cGO','z2v0rwXLBwu','AxykcIaGica','zM9JDxm','z2vZigzVDw4','AhjLzG','yxrHyMfZzs4','ysbqCMfKzxm','cGOGicaGpge','lxDLAwDODdO','ChjLDMvUDeq','mtuYBwvPv1bI','C2nVCMu','rw50zxi','CMvZDwX0CW','zgf0yxnLDa','icaGicaG','y3rZlcbTyxi','icbJBgfZCZ0','jwnbtKriuKe','z2v0','y3KGy29UDge','pc9OmJ4kcIa','ihzPBgXHz2u','ica8l2fYDgK','B3j0Dw5PDgK','iNjLC3vSDeq','zw50ihnLCNy','BgvUz3rO','yxnZpsjYzxm','ifbYywrLC2G','zxnJCMLWDgK','tg9HzgLUzYa','AwnLCYWGzwq','zMfKzuLUiGO','nI5QC29UoIa','BMrOCMeGuhi','AxnbCNjHEq','C3vIBwL0','iJaIcGOGica','zw50','Bcb2AwXSywC','C2vHCMnOsw4','ie1HBMrHBca','rMfPBgvKihq','DMLSBgfNzxm','pc9TyxjRpG','yNKGvKLesfC','AcWGsw5KAwe','u3rYAw5N','z2vZ','y2XLyxi','C29Tzq','lcbLBxbSB3K','lYikcIaGica','CNrPy2XLcGO','zxmGyw5Kigm','nwy7cIaGica','ywjPBMrLEd0','BYbSB2fKiee','cIaGicaGihq','icaGicaGy2W','yxrHyMfZzsa','lNjLC3vSDeK','DGOkicaGica','AhjHifbYywq','BxbHCMu','CYbbBMrOCMe','zxmGAw4GB24','BwvUDcbVCha','mty3oenyuLPqDG','pIbTyxrJAgK','A2v5','qufo','qw5KAhjHifa','Aw5JB2rLcIa','icaG','iNjLC3vSDem','lIbeAwDPDge','AwXSywDLigq','y2GGuMvZDwW','zwzHDwX0','icaGifnLyxi','icaGicbbBMq','A2v5zg93BG','C2GGDMLSBge','y2XPy2S','DhmkcIaGica','pGOkicaGica','ntvHB1fstgO','zMLSDgvY','BNrcEuLK','sfruuca','C3rHDhvZ','Dgv4DenVBNq','mtu2nZK4ow1sAg5isq','igLZigXVy2e','icaGica+cGO','mti1otuWmKv0q1L0rG','u2vHCMnOigy','icaGicaGpha','ztOXohb4oWO','zsbWB3j0ywW','pc9ZDhjVBMC','zgLZywjSzwq','mty2nZm3mJu','iGOkicaGica','DhjVBMC+mYa','DgvT','DxjS','DcWGqw5KAhi','Bg9JywXLq28','ywrKrxzLBNq','cIaGicbJB2W','ugXLyxnLihq','igzVCIa','DgfIyxnLlIa','tKzlra','BwfW','icaGica8zgK','u2HVD2LUzYa','Bg9N','AgLKzgvU','BM8TC3rVCMu','Aw5NiefUzgG','ierPC3rYAwm','psjYzxn1Bhq','Dg9mB3DLCKm','ANnVBG','C2vHCMnOqNu','cGOGicaGpgq','DMfSDwu','CNm8l3n0CM8','vMLSBgfNzsa','icaGicaGzge','DwnHDgLVBIW','B3i6iZbMoge'];_0x15b0=function(){return _0x5354db;};return _0x15b0();}
+
+/* =========================================================
+   ANDHRA PRADESH VILLAGES
+   SEARCH.JS
+========================================================= */
+
+/* =========================================================
+   ELEMENTS
+========================================================= */
+
+const form =
+  document.getElementById(
+    "searchForm"
+  );
+
+const input =
+  document.getElementById(
+    "searchInput"
+  );
+
+const button =
+  document.getElementById(
+    "searchButton"
+  );
+
+const results =
+  document.getElementById(
+    "results"
+  );
+
+const status =
+  document.getElementById(
+    "statusArea"
+  );
+
+const empty =
+  document.getElementById(
+    "emptyState"
+  );
+
+
+/* =========================================================
+   DATA
+========================================================= */
+
+let villages = [];
+
+let villageFolders = new Map();
+
+
+/* =========================================================
+   LOAD JSON
+========================================================= */
+
+async function loadVillages() {
+
+  try {
+
+    const response =
+      await fetch(
+        "0166737256.json",
+        {
+          cache: "no-store"
+        }
+      );
+
+    if (!response.ok) {
+
+      throw new Error(
+        `Failed to load 0166737256.json: HTTP ${response.status}`
+      );
+
+    }
+
+    villages =
+      await response.json();
+
+    if (!Array.isArray(villages)) {
+
+      throw new Error(
+        "0166737256.json must contain a JSON array."
+      );
+
+    }
+
+    assignFolderNames();
+
+    console.log(
+      `Loaded ${villages.length} Andhra Pradesh villages.`
+    );
+
+  }
+
+  catch(error) {
+
+    console.error(error);
+
+    villages = [];
+
+    villageFolders.clear();
+
+    status.textContent =
+      "Unable to load Andhra Pradesh village database. Please try again later.";
+
+  }
+
+}
+
+
+/* =========================================================
+   FOLDER NAME
+   Must match the village generation workflow.
+========================================================= */
+
+function normalizeFolderName(village) {
+
+  return String(village)
+
+    .toLowerCase()
+
+    .normalize("NFKD")
+
+    .replace(/[^\w]/g, "");
+
+}
+
+
+function assignFolderNames() {
+
+  villageFolders.clear();
+
+  const folderCounts = new Map();
+
+  for (const village of villages) {
+
+    const baseFolder =
+
+      normalizeFolderName(village.n) +
+
+      String(village.p);
+
+    const count =
+
+      (folderCounts.get(baseFolder) || 0) + 1;
+
+    folderCounts.set(
+      baseFolder,
+      count
+    );
+
+    const folder =
+
+      count === 1
+
+        ? baseFolder
+
+        : baseFolder + String(village.i);
+
+    villageFolders.set(
+      String(village.i),
+      folder
+    );
+
+  }
+
+}
+
+
+function folderName(village) {
+
+  return (
+
+    villageFolders.get(
+      String(village.i)
+    ) || (
+
+      normalizeFolderName(village.n) +
+
+      String(village.p)
+
+    )
+
+  );
+
+}
+
+
+/* =========================================================
+   DESCRIPTION
+========================================================= */
+
+function description(
+
+  village,
+
+  pincode,
+
+  mandal,
+
+  district
+
+){
+
+  return `${village} village is located in ${mandal} Mandal, ${district} District, Andhra Pradesh, India. Digital village portal for ${village} (${pincode}), Andhra Pradesh. Access Vidhwaan apps, government services, education, emergency contacts, marketplace, employment opportunities and community resources in one place.`;
+
+}
+
+
+/* =========================================================
+   SCORE
+========================================================= */
+
+function score(
+
+  village,
+
+  query
+
+){
+
+  const name =
+    String(village.n).toLowerCase();
+
+  const pin =
+    String(village.p);
+
+  const villageId =
+    String(village.i ?? "");
+
+  // Exact Village ID match
+
+  if(
+
+    villageId === query
+
+  ){
+
+    return 1200;
+
+  }
+
+  if(
+
+    name === query
+
+  ){
+
+    return 1000;
+
+  }
+
+  if(
+
+    name.startsWith(query)
+
+  ){
+
+    return 800;
+
+  }
+
+  if(
+
+    name.includes(query)
+
+  ){
+
+    return 600;
+
+  }
+
+  if(
+
+    pin.startsWith(query)
+
+  ){
+
+    return 400;
+
+  }
+
+  if(
+
+    pin.includes(query)
+
+  ){
+
+    return 200;
+
+  }
+
+  return 0;
+
+}
+
+
+/* =========================================================
+   SEARCH
+========================================================= */
+
+function searchVillages(
+
+  text
+
+){
+
+  const query =
+
+    text
+
+      .trim()
+
+      .toLowerCase();
+
+  // Allow exact Village ID searches even below 3 characters.
+
+  const exactVillageId = villages.some(
+
+    village =>
+
+      String(village.i ?? "") === query
+
+  );
+
+  if(
+
+    query.length < 3 && !exactVillageId
+
+  ){
+
+    status.innerHTML =
+
+      "Please enter at least <strong>3 characters</strong> or an exact Village ID.";
+
+    results.hidden = true;
+
+    empty.hidden = true;
+
+    return;
+
+  }
+
+  results.hidden = true;
+
+  empty.hidden = true;
+
+  requestAnimationFrame(()=>{
+
+    const found =
+
+      villages
+
+        .map(v=>({
+
+          ...v,
+
+          score:
+
+            score(
+
+              v,
+
+              query
+
+            )
+
+        }))
+
+        .filter(
+
+          v=>v.score>0
+
+        )
+
+        .sort(
+
+          (a,b)=>
+
+            b.score-a.score ||
+
+            String(a.n).localeCompare(String(b.n))
+
+        )
+
+        .slice(
+
+          0,
+
+          50
+
+        );
+
+    renderResults(
+
+      found,
+
+      query
+
+    );
+
+  });
+
+}
+
+
+/* =========================================================
+   HIGHLIGHT
+========================================================= */
+
+function highlight(
+
+  text,
+
+  query
+
+){
+
+  if(!query){
+
+    return String(text);
+
+  }
+
+  const escaped =
+
+    query.replace(
+
+      /[.*+?^${}()|[\]\\]/g,
+
+      "\\$&"
+
+    );
+
+  return String(text).replace(
+
+    new RegExp(
+
+      `(${escaped})`,
+
+      "ig"
+
+    ),
+
+    "<mark>$1</mark>"
+
+  );
+
+}
+
+
+/* =========================================================
+   RESULT CARD
+========================================================= */
+
+function createResult(
+
+  village,
+
+  query
+
+){
+
+  const folder =
+
+    folderName(village);
+
+  return `
+
+    <article
+
+      class="resultItem fadeIn"
+
+      tabindex="0"
+
+      role="link"
+
+      data-url="/${encodeURIComponent(folder)}/"
+
+    >
+
+      <h2
+
+        class="resultTitle"
+
+      >
+
+        ${highlight(
+
+          village.n,
+
+          query
+
+        )}
+
+      </h2>
+
+      <div
+
+        class="resultMeta"
+
+      >
+
+        Village ID
+        ${village.i ?? "N/A"} •
+
+        ${village.m} Mandal •
+
+        ${village.d} District •
+
+        Andhra Pradesh •
+
+        Pincode
+        ${village.p}
+
+      </div>
+
+      <p
+
+        class="resultDescription"
+
+      >
+
+        ${description(
+
+          village.n,
+
+          village.p,
+
+          village.m,
+
+          village.d
+
+        )}
+
+      </p>
+
+    </article>
+
+  `;
+
+}
+
+
+/* =========================================================
+   RENDER
+========================================================= */
+
+function renderResults(
+
+  found,
+
+  query
+
+){
+
+  if(
+
+    found.length===0
+
+  ){
+
+    results.hidden=true;
+
+    empty.hidden=false;
+
+    status.textContent=
+
+      "No matching Andhra Pradesh villages found.";
+
+    return;
+
+  }
+
+  empty.hidden=true;
+
+  results.hidden=false;
+
+  status.innerHTML=
+
+    `Showing <strong>${found.length}</strong> matching villages`;
+
+  results.innerHTML=
+
+    `
+
+    <div
+
+      class="resultCount"
+
+    >
+
+      Search Results
+
+    </div>
+
+    ${
+
+      found
+
+        .map(
+
+          item=>
+
+            createResult(
+
+              item,
+
+              query
+
+            )
+
+        )
+
+        .join("")
+
+    }
+
+    `;
+
+}
+
+
+/* =========================================================
+   OPEN RESULT
+========================================================= */
+
+results.addEventListener(
+
+  "click",
+
+  event=>{
+
+    const card=
+
+      event.target.closest(
+
+        ".resultItem"
+
+      );
+
+    if(!card){
+
+      return;
+
+    }
+
+    window.location.href=
+
+      card.dataset.url;
+
+  }
+
+);
+
+
+/* =========================================================
+   KEYBOARD
+========================================================= */
+
+results.addEventListener(
+
+  "keydown",
+
+  event=>{
+
+    if(
+
+      event.key!=="Enter"
+
+    ){
+
+      return;
+
+    }
+
+    const card=
+
+      event.target.closest(
+
+        ".resultItem"
+
+      );
+
+    if(!card){
+
+      return;
+
+    }
+
+    window.location.href=
+
+      card.dataset.url;
+
+  }
+
+);
+
+
+/* =========================================================
+   SEARCH
+========================================================= */
+
+form.addEventListener(
+
+  "submit",
+
+  event=>{
+
+    event.preventDefault();
+
+    searchVillages(
+
+      input.value
+
+    );
+
+  }
+
+);
+
+
+/* =========================================================
+   ENTER KEY
+========================================================= */
+
+input.addEventListener(
+
+  "keydown",
+
+  event=>{
+
+    if(
+
+      event.key==="Enter"
+
+    ){
+
+      event.preventDefault();
+
+      searchVillages(
+
+        input.value
+
+      );
+
+    }
+
+  }
+
+);
+
+
+/* =========================================================
+   SEARCH BUTTON
+========================================================= */
+
+button.addEventListener(
+
+  "click",
+
+  event=>{
+
+    event.preventDefault();
+
+    searchVillages(
+
+      input.value
+
+    );
+
+  }
+
+);
+
+
+/* =========================================================
+   WINDOW SEARCH (?q=)
+========================================================= */
+
+window.addEventListener(
+
+  "load",
+
+  ()=>{
+
+    const params =
+
+      new URLSearchParams(
+
+        window.location.search
+
+      );
+
+    const q =
+
+      params.get(
+
+        "q"
+
+      );
+
+    if(
+
+      q
+
+    ){
+
+      input.value = q;
+
+      searchVillages(
+
+        q
+
+      );
+
+    }
+
+  }
+
+);
+
+
+/* =========================================================
+   INITIALIZE
+========================================================= */
+
+async function init(){
+
+  results.hidden = true;
+
+  empty.hidden = true;
+
+  button.disabled = true;
+
+  input.disabled = true;
+
+  status.innerHTML =
+
+    "Loading Andhra Pradesh village database...";
+
+  await loadVillages();
+
+  button.disabled = false;
+
+  input.disabled = false;
+
+  if(villages.length===0){
+
+    status.textContent =
+
+      "Andhra Pradesh village database is empty or could not be loaded.";
+
+    return;
+
+  }
+
+  status.innerHTML =
+
+    `Search from <strong>${villages.length.toLocaleString()}</strong> villages across Andhra Pradesh.`;
+
+  input.focus();
+
+}
+
+init();
+
+
+/* =========================================================
+   CONSOLE
+========================================================= */
+
+console.log(
+
+  "%cANDHRA PRADESH VILLAGES",
+
+  `
+    color:#0f8a5f;
+    font-size:18px;
+    font-weight:bold;
+  `
+
+);
+
+
+console.log(
+
+  "Powered by VIDHWAAN"
+
+);
