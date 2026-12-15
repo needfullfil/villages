@@ -1,0 +1,83 @@
+name: Empty Current Branch
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  empty-branch:
+    name: Delete All Repository Files From Current Branch
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Selected Branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Verify Selected Branch
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [[ "${GITHUB_REF_TYPE}" != "branch" ]]; then
+            echo "ERROR: This workflow must run on a branch."
+            exit 1
+          fi
+
+          echo "Repository: ${GITHUB_REPOSITORY}"
+          echo "Branch: ${GITHUB_REF_NAME}"
+
+      - name: Delete All Tracked Files
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          git rm -r -f --ignore-unmatch .
+
+          # Remove all remaining untracked files and directories,
+          # including hidden files and directories.
+          find . -mindepth 1 -maxdepth 1 \
+            ! -name ".git" \
+            -exec rm -rf -- {} +
+
+      - name: Commit Empty Repository
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add -A
+
+          if git diff --cached --quiet; then
+            echo "Repository branch is already empty."
+            exit 0
+          fi
+
+          git commit -m "Empty repository branch"
+
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+
+      - name: Verify Empty Branch
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          git fetch origin "${GITHUB_REF_NAME}"
+
+          REMAINING=$(git ls-tree -r --name-only "origin/${GITHUB_REF_NAME}")
+
+          if [[ -n "$REMAINING" ]]; then
+            echo "ERROR: Some tracked files remain."
+            echo "$REMAINING"
+            exit 1
+          fi
+
+          echo "SUCCESS: Selected branch is empty."
+          echo "Other branches have not been modified."
