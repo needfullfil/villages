@@ -1,0 +1,179 @@
+name: Generate Telangana Nadu Sitemap
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Generate Tamil Nadu Sitemap
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          node <<'EOF'
+          const fs = require("fs");
+          const path = require("path");
+
+          const JSON_FILE = "0166737256.json";
+          const BASE_URL = "https://ap.vidhwaan.com";
+
+          if (!fs.existsSync(JSON_FILE)) {
+            throw new Error(`Missing Tamil Nadu JSON file: ${JSON_FILE}`);
+          }
+
+          const source = JSON.parse(
+            fs.readFileSync(JSON_FILE, "utf8")
+          );
+
+          if (
+            !source ||
+            !Array.isArray(source.fields) ||
+            !Array.isArray(source.data)
+          ) {
+            throw new Error("Invalid compressed village JSON format.");
+          }
+
+          const fields = source.fields;
+
+          const requiredFields = ["n", "o"];
+
+          for (const field of requiredFields) {
+            if (!fields.includes(field)) {
+              throw new Error(`Missing required JSON field: ${field}`);
+            }
+          }
+
+          const nameIndex = fields.indexOf("n");
+          const nationalIdIndex = fields.indexOf("o");
+
+          function normalizeFolderName(name) {
+            return String(name)
+              .toLowerCase()
+              .normalize("NFKD")
+              .replace(/[^\w]/g, "");
+          }
+
+          function escapeXml(value) {
+            return String(value)
+              .replace(/&/g, "&amp;")
+              .replace(/</g, "&lt;")
+              .replace(/>/g, "&gt;")
+              .replace(/"/g, "&quot;")
+              .replace(/'/g, "&apos;");
+          }
+
+          const today = new Date().toISOString().split("T")[0];
+
+          const urls = new Set();
+
+          urls.add(`${BASE_URL}/`);
+
+          let villageCount = 0;
+          let skippedCount = 0;
+
+          for (const row of source.data) {
+            if (!Array.isArray(row)) {
+              throw new Error("Invalid village data row.");
+            }
+
+            if (
+              row.length !== fields.length ||
+              row[nameIndex] == null ||
+              row[nationalIdIndex] == null
+            ) {
+              throw new Error("Village row has missing or invalid fields.");
+            }
+
+            const villageName = String(row[nameIndex]).trim();
+            const nationalId = String(row[nationalIdIndex]).trim();
+
+            if (!villageName || !/^\d+$/.test(nationalId)) {
+              throw new Error(
+                `Invalid village name or national ID: ${villageName}`
+              );
+            }
+
+            const folder =
+              normalizeFolderName(villageName) + nationalId;
+
+            if (!folder) {
+              throw new Error(
+                `Could not generate folder name for ${villageName}`
+              );
+            }
+
+            const villageUrl = `${BASE_URL}/${folder}/`;
+
+            if (urls.has(villageUrl)) {
+              throw new Error(`Duplicate village URL: ${villageUrl}`);
+            }
+
+            urls.add(villageUrl);
+            villageCount++;
+          }
+
+          let xml = `<?xml version="1.0" encoding="UTF-8"?>
+          <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+          `;
+
+          for (const url of urls) {
+            const isHomePage = url === `${BASE_URL}/`;
+
+            xml += `
+            <url>
+              <loc>${escapeXml(url)}</loc>
+              <lastmod>${today}</lastmod>
+              <changefreq>${isHomePage ? "daily" : "weekly"}</changefreq>
+              <priority>${isHomePage ? "1.0" : "0.9"}</priority>
+            </url>
+            `;
+          }
+
+          xml += `
+          </urlset>
+          `;
+
+          fs.writeFileSync("sitemap.xml", xml.trim() + "\n", "utf8");
+
+          console.log("Tamil Nadu sitemap generated successfully.");
+          console.log(`Village URLs: ${villageCount}`);
+          console.log(`Skipped villages: ${skippedCount}`);
+          console.log(`Total URLs: ${urls.size}`);
+          console.log(`Output: sitemap.xml`);
+          EOF
+
+      - name: Commit and Push Sitemap
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add sitemap.xml
+
+          if git diff --cached --quiet; then
+            echo "No sitemap changes detected."
+            exit 0
+          fi
+
+          git commit -m "Generate Tamil Nadu sitemap with new village URLs"
+
+          git push origin "HEAD:${GITHUB_REF_NAME}"
